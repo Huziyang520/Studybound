@@ -1,0 +1,230 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="aui-viewport" content="mode=fixed,width=1280,height=720,scale=fit">
+<meta name="aui-mouse-events" content="intercept">
+<style>
+  html, body { margin: 0; padding: 0; width: 1280px; height: 720px; overflow: hidden; }
+  body { background-color: #04060d; color: #e8eeff; font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif; }
+  #scene { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+  .hud { position: absolute; pointer-events: none; }
+  #title { left: 28px; top: 20px; font-size: 30px; font-weight: 700; color: #ffd86b; }
+  #count { right: 28px; top: 26px; font-size: 20px; color: #cfe0ff; }
+  #tips { left: 28px; bottom: 22px; font-size: 16px; color: #8fa0c8; }
+  #payload { position: absolute; left: -20px; top: -20px; width: 2px; height: 2px; opacity: 0; }
+</style>
+</head>
+<body>
+<canvas id="scene" width="1280" height="720"></canvas>
+<div id="title" class="hud">太阳系 · 已点亮的天体</div>
+<div id="count" class="hud"></div>
+<div id="tips" class="hud">拖拽旋转 · 滚轮缩放 · ESC 返回（潜行 + 右键手册可再次打开）</div>
+<div id="payload" data-unlocked=""></div>
+<script>
+var NODES = [
+  { id: 'sun',     r: 0,   color: '#ffcf4d', name: '太阳',   size: 30 },
+  { id: 'mercury', r: 90,  color: '#b8b0a6', name: '水星',   size: 7 },
+  { id: 'venus',   r: 140, color: '#e8c07a', name: '金星',   size: 11 },
+  { id: 'earth',   r: 195, color: '#5fa8e8', name: '地球',   size: 12 },
+  { id: 'mars',    r: 250, color: '#e0794f', name: '火星',   size: 9 },
+  { id: 'jupiter', r: 340, color: '#d8a878', name: '木星',   size: 26 },
+  { id: 'saturn',  r: 430, color: '#e6d59a', name: '土星',   size: 22 },
+  { id: 'uranus',  r: 510, color: '#9fd8e0', name: '天王星', size: 17 },
+  { id: 'neptune', r: 580, color: '#6f86e8', name: '海王星', size: 17 }
+];
+
+var canvas, ctx, W = 1280, H = 720, cx = 640, cy = 370;
+var yaw = 0.7, pitch = 0.55, focal = 900, camDist = 1150;
+var t = 0, dragging = false, lastX = 0, lastY = 0;
+var stars = [];
+
+function initScene() {
+  canvas = document.getElementById('scene');
+  if (!canvas) { return; }
+  ctx = canvas.getContext('2d');
+  var i;
+  for (i = 0; i < 320; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.6 + 0.4,
+      p: Math.random() * 6.28,
+      a: Math.random() * 0.5 + 0.3
+    });
+  }
+  canvas.addEventListener('mousedown', function (e) {
+    dragging = true;
+    lastX = e.clientX ? e.clientX : 0;
+    lastY = e.clientY ? e.clientY : 0;
+  });
+  canvas.addEventListener('mousemove', function (e) {
+    if (!dragging) { return; }
+    var x = e.clientX ? e.clientX : 0;
+    var y = e.clientY ? e.clientY : 0;
+    yaw += (x - lastX) * 0.008;
+    pitch += (y - lastY) * 0.006;
+    if (pitch < 0.05) { pitch = 0.05; }
+    if (pitch > 1.45) { pitch = 1.45; }
+    lastX = x;
+    lastY = y;
+  });
+  canvas.addEventListener('mouseup', function () { dragging = false; });
+  canvas.addEventListener('mouseleave', function () { dragging = false; });
+  canvas.addEventListener('wheel', function (e) {
+    focal += (e.deltaY ? -e.deltaY : 0) * 0.6;
+    if (focal < 500) { focal = 500; }
+    if (focal > 2000) { focal = 2000; }
+  });
+  setInterval(frame, 33);
+}
+
+function unlockedList() {
+  var el = document.getElementById('payload');
+  if (!el) { return []; }
+  var raw = el.getAttribute('data-unlocked');
+  if (!raw) { return []; }
+  return raw.split(',');
+}
+
+function project(x, y, z) {
+  var cy1 = Math.cos(yaw), sy1 = Math.sin(yaw);
+  var x1 = x * cy1 - z * sy1;
+  var z1 = x * sy1 + z * cy1;
+  var cp = Math.cos(pitch), sp = Math.sin(pitch);
+  var y2 = y * cp - z1 * sp;
+  var z2 = y * sp + z1 * cp;
+  var depth = z2 + camDist;
+  if (depth < 1) { depth = 1; }
+  var s = focal / depth;
+  return { sx: cx + x1 * s, sy: cy + y2 * s, s: s, depth: depth };
+}
+
+function shade(hex, amount) {
+  var r = parseInt(hex.substring(1, 3), 16);
+  var g = parseInt(hex.substring(3, 5), 16);
+  var b = parseInt(hex.substring(5, 7), 16);
+  if (amount >= 0) {
+    r = Math.round(r + (255 - r) * amount);
+    g = Math.round(g + (255 - g) * amount);
+    b = Math.round(b + (255 - b) * amount);
+  } else {
+    r = Math.round(r * (1 + amount));
+    g = Math.round(g * (1 + amount));
+    b = Math.round(b * (1 + amount));
+  }
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+function drawBody(b, pos, unlocked) {
+  var pr = Math.max(3, b.size * pos.s);
+  var g = ctx.createRadialGradient(pos.sx - pr * 0.35, pos.sy - pr * 0.4, pr * 0.1, pos.sx, pos.sy, pr);
+  g.addColorStop(0, shade(b.color, 0.65));
+  g.addColorStop(0.55, b.color);
+  g.addColorStop(1, shade(b.color, -0.55));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(pos.sx, pos.sy, pr, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (b.id === 'sun') {
+    var halo = ctx.createRadialGradient(pos.sx, pos.sy, pr * 0.6, pos.sx, pos.sy, pr * 2.6);
+    halo.addColorStop(0, 'rgba(255,214,102,0.55)');
+    halo.addColorStop(1, 'rgba(255,170,40,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(pos.sx, pos.sy, pr * 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (b.id === 'saturn') {
+    ctx.strokeStyle = 'rgba(240,224,170,0.85)';
+    ctx.lineWidth = Math.max(1.5, pr * 0.16);
+    ctx.beginPath();
+    ctx.ellipse(pos.sx, pos.sy, pr * 1.9, pr * 0.55, 0.2, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  if (b.id === 'jupiter') {
+    ctx.fillStyle = 'rgba(120,72,40,0.55)';
+    ctx.fillRect(pos.sx - pr * 0.85, pos.sy - pr * 0.28, pr * 1.7, Math.max(1, pr * 0.16));
+    ctx.fillRect(pos.sx - pr * 0.8, pos.sy + pr * 0.22, pr * 1.6, Math.max(1, pr * 0.14));
+  }
+  if (b.id === 'earth') {
+    ctx.fillStyle = 'rgba(86,170,96,0.85)';
+    ctx.beginPath();
+    ctx.arc(pos.sx - pr * 0.25, pos.sy - pr * 0.1, pr * 0.38, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = unlocked ? 'rgba(232,238,255,0.95)' : 'rgba(150,165,200,0.6)';
+  ctx.font = (unlocked ? '20px' : '16px') + ' "Microsoft YaHei", "Noto Sans SC", sans-serif';
+  ctx.fillText(unlocked ? b.name : b.name + ' ?', pos.sx + pr + 8, pos.sy + 7);
+}
+
+function frame() {
+  if (!ctx) { return; }
+  t += 0.016;
+  if (!dragging) { yaw += 0.0016; }
+
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#050814');
+  bg.addColorStop(1, '#0a1022');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  var i, k, U = unlockedList();
+  for (i = 0; i < stars.length; i++) {
+    var st = stars[i];
+    ctx.globalAlpha = st.a * (0.55 + 0.45 * Math.abs(Math.sin(t * 0.8 + st.p)));
+    ctx.fillStyle = '#dce8ff';
+    ctx.fillRect(st.x, st.y, st.r, st.r);
+  }
+  ctx.globalAlpha = 1;
+
+  for (i = 0; i < NODES.length; i++) {
+    var n = NODES[i];
+    if (n.r <= 0) { continue; }
+    var on = U.indexOf(n.id) >= 0;
+    ctx.beginPath();
+    var first = true;
+    for (k = 0; k <= 96; k++) {
+      var a = k / 96 * Math.PI * 2;
+      var p = project(Math.cos(a) * n.r, 0, Math.sin(a) * n.r);
+      if (first) { ctx.moveTo(p.sx, p.sy); first = false; } else { ctx.lineTo(p.sx, p.sy); }
+    }
+    ctx.strokeStyle = on ? 'rgba(120,170,235,0.5)' : 'rgba(90,110,150,0.22)';
+    ctx.lineWidth = on ? 2 : 1;
+    ctx.stroke();
+  }
+
+  var list = [];
+  for (i = 0; i < NODES.length; i++) {
+    var pn = NODES[i];
+    var unlocked = U.indexOf(pn.id) >= 0;
+    var ang = pn.r <= 0 ? 0 : t * (150 / (pn.r + 60)) + i * 1.3;
+    list.push({
+      body: pn,
+      unlocked: unlocked,
+      pos: project(Math.cos(ang) * pn.r, 0, Math.sin(ang) * pn.r)
+    });
+  }
+  list.sort(function (a, b) { return b.pos.depth - a.pos.depth; });
+
+  for (i = 0; i < list.length; i++) {
+    drawBody(list[i].body, list[i].pos, list[i].unlocked);
+  }
+
+  var counter = document.getElementById('count');
+  if (counter) { counter.innerText = '已点亮 ' + U.length + ' / ' + NODES.length; }
+
+  if (U.length === 0) {
+    ctx.fillStyle = 'rgba(170,190,225,0.85)';
+    ctx.font = '26px "Microsoft YaHei", "Noto Sans SC", sans-serif';
+    ctx.fillText('还没有点亮任何天体 —— 去结构箱子里收集知识碎片，放进地理手册', 250, 120);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initScene);
+initScene();
+</script>
+</body>
+</html>

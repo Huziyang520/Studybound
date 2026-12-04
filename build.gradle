@@ -17,14 +17,7 @@ java {
     toolchain.languageVersion = JavaLanguageVersion.of(Integer.parseInt(java_version))
 }
 
-// NeoForge-only: compile the common (loader-agnostic) and neoforge source trees directly.
-sourceSets {
-    main {
-        java.srcDirs = ['common/src/main/java', 'neoforge/src/main/java']
-        resources.srcDirs = ['common/src/main/resources', 'neoforge/src/main/resources']
-    }
-}
-
+// NeoForge-only: a single source tree, no loader-specific subprojects.
 neoForge {
     version = neoforge_version
 
