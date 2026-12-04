@@ -18,5 +18,7 @@
   "studybound.node.geography.jupiter": "木星",
   "studybound.node.geography.saturn": "土星",
   "studybound.node.geography.uranus": "天王星",
-  "studybound.node.geography.neptune": "海王星"
+  "studybound.node.geography.neptune": "海王星",
+  "tooltip.studybound.geography_handbook.use": "右击：打开地理手册",
+  "tooltip.studybound.geography_handbook.view": "潜行 + 右击：查看 3D 太阳系"
 }

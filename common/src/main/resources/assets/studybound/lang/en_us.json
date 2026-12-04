@@ -18,5 +18,7 @@
   "studybound.node.geography.jupiter": "Jupiter",
   "studybound.node.geography.saturn": "Saturn",
   "studybound.node.geography.uranus": "Uranus",
-  "studybound.node.geography.neptune": "Neptune"
+  "studybound.node.geography.neptune": "Neptune",
+  "tooltip.studybound.geography_handbook.use": "Right-click: open the geography board",
+  "tooltip.studybound.geography_handbook.view": "Sneak + right-click: view the Solar System"
 }

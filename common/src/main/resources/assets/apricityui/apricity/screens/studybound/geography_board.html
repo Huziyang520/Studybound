@@ -2,74 +2,91 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="aui-viewport" content="mode=browser">
+<meta name="aui-viewport" content="mode=fixed,width=900,height=860,scale=fit">
 <meta name="aui-mouse-events" content="intercept">
+<link rel="stylesheet" href="/apricityui/theme/ore/ore.css">
 <style>
-  html, body { margin: 0; height: 100%; }
-  body { background: #070c16; color: #e8eef8; font-family: monospace; overflow: hidden; }
-  .title { position: absolute; left: 22px; top: 16px; font-size: 22px; letter-spacing: 2px; color: #cfe4ff; }
-  .sub { position: absolute; left: 22px; top: 46px; font-size: 13px; color: #8aa0bd; }
-  #map { position: absolute; left: 20px; right: 20px; top: 74px; bottom: 66px;
-         border: 1px solid #1e2c44; border-radius: 10px; background: #0a1120; overflow: hidden; }
-  .orbit { position: absolute; border: 1px dashed #24344f; border-radius: 50%; box-sizing: border-box; }
-  .cell { position: absolute; transform: translate(-50%, -50%); width: 74px; height: 74px;
-          display: block; text-align: center; cursor: pointer; user-select: none; }
-  .cell .dot { width: 34px; height: 34px; margin: 0 auto; border-radius: 50%; opacity: 0.35;
-               box-shadow: 0 0 0 2px #0a1220; }
-  .cell .label { font-size: 12px; margin-top: 5px; color: #7f93ad; }
-  .cell.lit .dot { opacity: 1; box-shadow: 0 0 0 2px #9ecbff, 0 0 16px rgba(120,190,255,0.9); }
-  .cell.lit .label { color: #dcecff; }
-  .cell:hover .dot { opacity: 0.75; }
-  .cell.lit:hover .dot { opacity: 1; }
-  #hint { position: absolute; left: 22px; bottom: 20px; font-size: 13px; color: #9fb3cc; }
-  #open-system { position: absolute; right: 20px; bottom: 16px; font-family: monospace; cursor: pointer;
-                 background: #16324f; color: #cfe4ff; border: 1px solid #2b5680; border-radius: 6px;
-                 padding: 8px 16px; font-size: 13px; }
-  #open-system:hover { background: #1d4166; }
+  body { margin: 0; }
+  .root { position: absolute; left: 0; top: 0; width: 900px; height: 860px; }
+  .header { position: absolute; left: 20px; top: 12px; }
+  .header .h { font-size: 24px; }
+  .header .sub { font-size: 13px; color: var(--ore-ink-muted); margin-top: 2px; }
+  .boardCard { position: absolute; left: 16px; top: 62px; width: 576px; height: 576px; padding: 4px; }
+  #board { position: absolute; left: 6px; top: 6px; width: 560px; height: 560px; }
+  .orbit { position: absolute; border: 1px solid rgba(90,130,180,0.30); border-radius: 50%; box-sizing: border-box; }
+  #saved_data { position: absolute; left: 0; top: 0; width: 560px; height: 560px; }
+  #saved_data slot { position: absolute; }
+  .planetLabel { position: absolute; font-size: 11px; color: var(--ore-ink-muted); pointer-events: none; }
+  .side { position: absolute; left: 608px; top: 62px; width: 276px; padding: 14px 16px; }
+  .side .h2 { font-size: 16px; margin: 0 0 10px; }
+  .side .row { font-size: 13px; margin: 6px 0; color: var(--ore-ink); }
+  .side .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+  .side .note { font-size: 12px; color: var(--ore-ink-muted); margin-top: 10px; }
+  .invCard { position: absolute; left: 16px; top: 648px; width: 576px; padding: 12px 16px; }
+  .invCard .t { font-size: 14px; margin-bottom: 8px; }
 </style>
 </head>
-<body>
-  <div class="title">地理手册 · 太阳系</div>
-  <div class="sub">收集各天体的知识碎片，放入轨道对应位置以点亮它们</div>
-  <div id="map">
-    <div class="orbit" style="width:20.68%;height:20.68%;left:39.66%;top:39.66%"></div>
-    <div class="orbit" style="width:29.14%;height:29.14%;left:35.43%;top:35.43%"></div>
-    <div class="orbit" style="width:39.48%;height:39.48%;left:30.26%;top:30.26%"></div>
-    <div class="orbit" style="width:49.82%;height:49.82%;left:25.09%;top:25.09%"></div>
-    <div class="orbit" style="width:63.92%;height:63.92%;left:18.04%;top:18.04%"></div>
-    <div class="orbit" style="width:75.20%;height:75.20%;left:12.40%;top:12.40%"></div>
-    <div class="orbit" style="width:84.60%;height:84.60%;left:7.70%;top:7.70%"></div>
-    <div class="orbit" style="width:93.06%;height:93.06%;left:3.47%;top:3.47%"></div>
+<body class="ore-theme">
+<div class="root">
+  <div class="header">
+    <div class="h font-display">地理手册 · 太阳系</div>
+    <div class="sub">把对应的知识碎片拖入轨道上的方形槽位，即可点亮该天体</div>
+  </div>
 
-    <div class="cell" id="cell-sun" style="left:50%;top:50%">
-      <div class="dot" style="background:#ffcf4d"></div><div class="label">太阳</div>
-    </div>
-    <div class="cell" id="cell-mercury" style="left:41.71%;top:44.19%">
-      <div class="dot" style="background:#b8b0a6"></div><div class="label">水星</div>
-    </div>
-    <div class="cell" id="cell-venus" style="left:37.65%;top:57.13%">
-      <div class="dot" style="background:#e8c07a"></div><div class="label">金星</div>
-    </div>
-    <div class="cell" id="cell-earth" style="left:46.64%;top:69.03%">
-      <div class="dot" style="background:#5fa8e8"></div><div class="label">地球</div>
-    </div>
-    <div class="cell" id="cell-mars" style="left:69.97%;top:63.99%">
-      <div class="dot" style="background:#e0794f"></div><div class="label">火星</div>
-    </div>
-    <div class="cell" id="cell-jupiter" style="left:65.64%;top:22.91%">
-      <div class="dot" style="background:#d8a878"></div><div class="label">木星</div>
-    </div>
-    <div class="cell" id="cell-saturn" style="left:37.41%;top:15.41%">
-      <div class="dot" style="background:#e6d59a"></div><div class="label">土星</div>
-    </div>
-    <div class="cell" id="cell-uranus" style="left:11.08%;top:35.84%">
-      <div class="dot" style="background:#9fd8e0"></div><div class="label">天王星</div>
-    </div>
-    <div class="cell" id="cell-neptune" style="left:91.26%;top:30.74%">
-      <div class="dot" style="background:#6f86e8"></div><div class="label">海王星</div>
+  <div class="boardCard card">
+    <div id="board">
+      <div class="orbit" style="left:222px;top:222px;width:116px;height:116px"></div>
+      <div class="orbit" style="left:198px;top:198px;width:163px;height:163px"></div>
+      <div class="orbit" style="left:169px;top:169px;width:221px;height:221px"></div>
+      <div class="orbit" style="left:140px;top:140px;width:279px;height:279px"></div>
+      <div class="orbit" style="left:101px;top:101px;width:358px;height:358px"></div>
+      <div class="orbit" style="left:69px;top:69px;width:421px;height:421px"></div>
+      <div class="orbit" style="left:43px;top:43px;width:474px;height:474px"></div>
+      <div class="orbit" style="left:19px;top:19px;width:521px;height:521px"></div>
+
+      <container id="saved_data" bind="saved_data" size="9">
+        <slot slot-index="0" size="36" style="left:262px;top:262px"></slot>
+        <slot slot-index="1" size="36" style="left:216px;top:230px"></slot>
+        <slot slot-index="2" size="36" style="left:193px;top:302px"></slot>
+        <slot slot-index="3" size="36" style="left:243px;top:369px"></slot>
+        <slot slot-index="4" size="36" style="left:374px;top:340px"></slot>
+        <slot slot-index="5" size="36" style="left:350px;top:110px"></slot>
+        <slot slot-index="6" size="36" style="left:192px;top:68px"></slot>
+        <slot slot-index="7" size="36" style="left:44px;top:183px"></slot>
+        <slot slot-index="8" size="36" style="left:493px;top:154px"></slot>
+      </container>
+
+      <div class="planetLabel" style="left:302px;top:270px">太阳</div>
+      <div class="planetLabel" style="left:256px;top:238px">水星</div>
+      <div class="planetLabel" style="left:233px;top:310px">金星</div>
+      <div class="planetLabel" style="left:283px;top:377px">地球</div>
+      <div class="planetLabel" style="left:414px;top:348px">火星</div>
+      <div class="planetLabel" style="left:390px;top:118px">木星</div>
+      <div class="planetLabel" style="left:232px;top:76px">土星</div>
+      <div class="planetLabel" style="left:84px;top:191px">天王星</div>
+      <div class="planetLabel" style="left:437px;top:162px">海王星</div>
     </div>
   </div>
-  <div id="hint"></div>
-  <button id="open-system" type="button">查看太阳系</button>
+
+  <div class="side card">
+    <div class="h2 font-display">天体图例</div>
+    <div class="row"><span class="sw" style="background:#ffcf4d"></span>太阳</div>
+    <div class="row"><span class="sw" style="background:#b8b0a6"></span>水星</div>
+    <div class="row"><span class="sw" style="background:#e8c07a"></span>金星</div>
+    <div class="row"><span class="sw" style="background:#5fa8e8"></span>地球</div>
+    <div class="row"><span class="sw" style="background:#e0794f"></span>火星</div>
+    <div class="row"><span class="sw" style="background:#d8a878"></span>木星</div>
+    <div class="row"><span class="sw" style="background:#e6d59a"></span>土星</div>
+    <div class="row"><span class="sw" style="background:#9fd8e0"></span>天王星</div>
+    <div class="row"><span class="sw" style="background:#6f86e8"></span>海王星</div>
+    <div class="ore-divider"></div>
+    <div class="note">碎片来自结构箱子战利品。<br>潜行 + 右击手册：查看 3D 太阳系。</div>
+  </div>
+
+  <div class="invCard card">
+    <div class="t font-display">背包</div>
+    <container id="player" bind="player" layout="preset:player"></container>
+  </div>
+</div>
 </body>
 </html>
