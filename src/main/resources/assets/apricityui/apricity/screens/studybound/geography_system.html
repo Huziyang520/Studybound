@@ -39,9 +39,13 @@ var yaw = 0.7, pitch = 0.55, focal = 900, camDist = 1150;
 var t = 0, dragging = false, lastX = 0, lastY = 0;
 var stars = [];
 
+var started = false;
+
 function initScene() {
+  if (started) { return; }
   canvas = document.getElementById('scene');
   if (!canvas) { return; }
+  started = true;
   ctx = canvas.getContext('2d');
   var i;
   for (i = 0; i < 320; i++) {
