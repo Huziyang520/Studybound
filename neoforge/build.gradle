@@ -38,10 +38,23 @@ neoForge {
     }
 }
 
+repositories {
+    // Rhino lives on the Latvian maven (needed to resolve ApricityUI page-script types at compile time).
+    maven {
+        name = "Latvian"
+        url = "https://maven.latvian.dev/releases"
+        content {
+            includeGroup "dev.latvian.mods"
+            includeGroup "dev.latvian.apps"
+        }
+    }
+}
+
 dependencies {
     // 前置：编译期解析；运行期由实例 mods 目录提供
     compileOnly(rootProject.files("libs/keenlib-0.4.1.263-neoforge-${minecraft_version}.jar"))
     compileOnly(rootProject.files("libs/ApricityUI-neoforge-26.3-1.3.2.jar"))
+    compileOnly("dev.latvian.mods:rhino:${rhino_version}")
 }
 
 sourceSets.main.resources { srcDir 'src/generated/resources' }

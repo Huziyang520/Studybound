@@ -1,4 +1,22 @@
 {
-  "item.studybound.knowledge_fragment": "Knowledge Fragment",
-  "itemGroup.studybound": "Studybound"
+  "itemGroup.studybound.geography": "Studybound · Geography",
+  "item.studybound.geography_handbook": "Geography Handbook",
+  "item.studybound.fragment_sun": "Sun Fragment",
+  "item.studybound.fragment_mercury": "Mercury Fragment",
+  "item.studybound.fragment_venus": "Venus Fragment",
+  "item.studybound.fragment_earth": "Earth Fragment",
+  "item.studybound.fragment_mars": "Mars Fragment",
+  "item.studybound.fragment_jupiter": "Jupiter Fragment",
+  "item.studybound.fragment_saturn": "Saturn Fragment",
+  "item.studybound.fragment_uranus": "Uranus Fragment",
+  "item.studybound.fragment_neptune": "Neptune Fragment",
+  "studybound.node.geography.sun": "The Sun",
+  "studybound.node.geography.mercury": "Mercury",
+  "studybound.node.geography.venus": "Venus",
+  "studybound.node.geography.earth": "Earth",
+  "studybound.node.geography.mars": "Mars",
+  "studybound.node.geography.jupiter": "Jupiter",
+  "studybound.node.geography.saturn": "Saturn",
+  "studybound.node.geography.uranus": "Uranus",
+  "studybound.node.geography.neptune": "Neptune"
 }

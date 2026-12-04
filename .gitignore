@@ -29,6 +29,7 @@ runs
 # multiloader / buildlike
 libs/
 build_log.txt
+build_out.txt
 
 # project docs (local only, not published)
 项目管理与决策记录.md

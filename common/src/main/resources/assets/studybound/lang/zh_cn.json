@@ -1,4 +1,22 @@
 {
-  "item.studybound.knowledge_fragment": "知识碎片",
-  "itemGroup.studybound": "学海无涯"
+  "itemGroup.studybound.geography": "学海无涯 · 地理",
+  "item.studybound.geography_handbook": "地理手册",
+  "item.studybound.fragment_sun": "太阳知识碎片",
+  "item.studybound.fragment_mercury": "水星知识碎片",
+  "item.studybound.fragment_venus": "金星知识碎片",
+  "item.studybound.fragment_earth": "地球知识碎片",
+  "item.studybound.fragment_mars": "火星知识碎片",
+  "item.studybound.fragment_jupiter": "木星知识碎片",
+  "item.studybound.fragment_saturn": "土星知识碎片",
+  "item.studybound.fragment_uranus": "天王星知识碎片",
+  "item.studybound.fragment_neptune": "海王星知识碎片",
+  "studybound.node.geography.sun": "太阳",
+  "studybound.node.geography.mercury": "水星",
+  "studybound.node.geography.venus": "金星",
+  "studybound.node.geography.earth": "地球",
+  "studybound.node.geography.mars": "火星",
+  "studybound.node.geography.jupiter": "木星",
+  "studybound.node.geography.saturn": "土星",
+  "studybound.node.geography.uranus": "天王星",
+  "studybound.node.geography.neptune": "海王星"
 }

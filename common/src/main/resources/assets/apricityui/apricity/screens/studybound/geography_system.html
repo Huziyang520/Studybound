@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="aui-viewport" content="mode=browser">
+<meta name="aui-mouse-events" content="intercept">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: #05070d; color: #e8eef8; font-family: monospace; overflow: hidden; }
+  .title { position: absolute; left: 22px; top: 16px; font-size: 20px; letter-spacing: 2px; color: #cfe4ff; }
+  .tips { position: absolute; left: 22px; bottom: 16px; font-size: 12px; color: #7f93ad; }
+  #plane { position: absolute; left: 50%; top: 50%; width: 560px; height: 560px;
+           transform: translate(-50%, -50%); }
+  .orbit { position: absolute; border: 1px dashed #24344f; border-radius: 50%; box-sizing: border-box;
+           animation-name: spin; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .orbit.locked { visibility: hidden; }
+  .planet { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
+            border-radius: 50%; box-shadow: 0 0 8px rgba(150,200,255,0.55); }
+  .sun { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px;
+         margin: -23px 0 0 -23px; border-radius: 50%; background: #ffcf4d;
+         box-shadow: 0 0 26px 8px rgba(255,190,60,0.7); }
+  .sun.locked { visibility: hidden; }
+  .legend { position: absolute; right: 20px; bottom: 16px; font-size: 12px; color: #c6d6ea; }
+  .legend-item { margin-top: 4px; }
+  .legend-item.locked { opacity: 0.28; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px;
+        vertical-align: middle; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+  <div class="title">太阳系 · 已解锁天体</div>
+  <div id="plane">
+    <div class="orbit" id="orbit-mercury" style="width:110px;height:110px;left:225px;top:225px;animation-duration:10s"><div class="planet" style="width:12px;height:12px;background:#b8b0a6"></div></div>
+    <div class="orbit" id="orbit-venus" style="width:155px;height:155px;left:202px;top:202px;animation-duration:14s"><div class="planet" style="width:14px;height:14px;background:#e8c07a"></div></div>
+    <div class="orbit" id="orbit-earth" style="width:210px;height:210px;left:175px;top:175px;animation-duration:18s"><div class="planet" style="width:16px;height:16px;background:#5fa8e8"></div></div>
+    <div class="orbit" id="orbit-mars" style="width:265px;height:265px;left:147px;top:147px;animation-duration:24s"><div class="planet" style="width:14px;height:14px;background:#e0794f"></div></div>
+    <div class="orbit" id="orbit-jupiter" style="width:340px;height:340px;left:110px;top:110px;animation-duration:34s"><div class="planet" style="width:26px;height:26px;background:#d8a878"></div></div>
+    <div class="orbit" id="orbit-saturn" style="width:400px;height:400px;left:80px;top:80px;animation-duration:44s"><div class="planet" style="width:22px;height:22px;background:#e6d59a"></div></div>
+    <div class="orbit" id="orbit-uranus" style="width:450px;height:450px;left:55px;top:55px;animation-duration:58s"><div class="planet" style="width:18px;height:18px;background:#9fd8e0"></div></div>
+    <div class="orbit" id="orbit-neptune" style="width:495px;height:495px;left:32px;top:32px;animation-duration:72s"><div class="planet" style="width:18px;height:18px;background:#6f86e8"></div></div>
+    <div class="sun" id="sun"></div>
+  </div>
+  <div class="legend">
+    <div class="legend-item" id="legend-sun"><span class="sw" style="background:#ffcf4d"></span>太阳</div>
+    <div class="legend-item" id="legend-mercury"><span class="sw" style="background:#b8b0a6"></span>水星</div>
+    <div class="legend-item" id="legend-venus"><span class="sw" style="background:#e8c07a"></span>金星</div>
+    <div class="legend-item" id="legend-earth"><span class="sw" style="background:#5fa8e8"></span>地球</div>
+    <div class="legend-item" id="legend-mars"><span class="sw" style="background:#e0794f"></span>火星</div>
+    <div class="legend-item" id="legend-jupiter"><span class="sw" style="background:#d8a878"></span>木星</div>
+    <div class="legend-item" id="legend-saturn"><span class="sw" style="background:#e6d59a"></span>土星</div>
+    <div class="legend-item" id="legend-uranus"><span class="sw" style="background:#9fd8e0"></span>天王星</div>
+    <div class="legend-item" id="legend-neptune"><span class="sw" style="background:#6f86e8"></span>海王星</div>
+  </div>
+  <div class="tips">CSS 动画展示轨道运动 · ESC 返回</div>
+</body>
+</html>
