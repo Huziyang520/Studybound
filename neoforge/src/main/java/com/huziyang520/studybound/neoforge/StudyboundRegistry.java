@@ -7,25 +7,21 @@ import com.huziyang520.studybound.neoforge.item.KnowledgeFragmentItem;
 import com.huziyang520.keenlib.registry.KeenRegistry;
 import com.huziyang520.keenlib.text.KeenText;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import com.mojang.serialization.Codec;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
  * Registers the geography handbook, one knowledge-fragment item per celestial body and the
- * geography creative tab. Fragment items carry their node id in the {@code fragment_node} component.
+ * geography creative tab. Each fragment item knows its node id directly (no deferred component),
+ * so nothing touches an unbound registry value during mod construction.
  */
 public final class StudyboundRegistry {
 
     private static final KeenRegistry REGISTRY = KeenRegistry.of(Constants.MOD_ID);
 
-    public static DataComponentType<String> FRAGMENT_NODE;
     public static Holder<Item> HANDBOOK;
     public static final Map<String, Holder<Item>> FRAGMENTS = new LinkedHashMap<>();
 
@@ -44,12 +40,11 @@ public final class StudyboundRegistry {
         }
         initialized = true;
 
-        FRAGMENT_NODE = REGISTRY.component("fragment_node", Codec.STRING, ByteBufCodecs.STRING_UTF8).value();
         HANDBOOK = REGISTRY.item("geography_handbook", props -> new GeographyHandbookItem(props.stacksTo(1)));
 
         for (GeographyNodes.Node node : GeographyNodes.ALL) {
             Holder<Item> fragment = REGISTRY.item("fragment_" + node.id(),
-                    props -> new KnowledgeFragmentItem(props.stacksTo(64).component(FRAGMENT_NODE, node.id())));
+                    props -> new KnowledgeFragmentItem(props.stacksTo(64), node.id()));
             FRAGMENTS.put(node.id(), fragment);
         }
 
@@ -69,9 +64,5 @@ public final class StudyboundRegistry {
     public static Item fragmentItem(String node) {
         Holder<Item> holder = FRAGMENTS.get(node);
         return holder == null ? null : holder.value();
-    }
-
-    public static Component handbookName() {
-        return Component.translatable("item." + Constants.MOD_ID + ".geography_handbook");
     }
 }

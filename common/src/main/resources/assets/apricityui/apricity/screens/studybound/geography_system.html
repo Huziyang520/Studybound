@@ -6,52 +6,165 @@
 <meta name="aui-mouse-events" content="intercept">
 <style>
   html, body { margin: 0; height: 100%; }
-  body { background: #05070d; color: #e8eef8; font-family: monospace; overflow: hidden; }
-  .title { position: absolute; left: 22px; top: 16px; font-size: 20px; letter-spacing: 2px; color: #cfe4ff; }
-  .tips { position: absolute; left: 22px; bottom: 16px; font-size: 12px; color: #7f93ad; }
-  #plane { position: absolute; left: 50%; top: 50%; width: 560px; height: 560px;
-           transform: translate(-50%, -50%); }
-  .orbit { position: absolute; border: 1px dashed #24344f; border-radius: 50%; box-sizing: border-box;
-           animation-name: spin; animation-timing-function: linear; animation-iteration-count: infinite; }
-  .orbit.locked { visibility: hidden; }
-  .planet { position: absolute; left: 50%; top: 0; transform: translate(-50%, -50%);
-            border-radius: 50%; box-shadow: 0 0 8px rgba(150,200,255,0.55); }
-  .sun { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px;
-         margin: -23px 0 0 -23px; border-radius: 50%; background: #ffcf4d;
-         box-shadow: 0 0 26px 8px rgba(255,190,60,0.7); }
-  .sun.locked { visibility: hidden; }
-  .legend { position: absolute; right: 20px; bottom: 16px; font-size: 12px; color: #c6d6ea; }
-  .legend-item { margin-top: 4px; }
-  .legend-item.locked { opacity: 0.28; }
-  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px;
-        vertical-align: middle; }
-  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  body { background: #03040a; color: #e8eef8; font-family: monospace; overflow: hidden; }
+  #scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .title { position: absolute; left: 22px; top: 16px; font-size: 20px; letter-spacing: 2px; color: #cfe4ff; pointer-events: none; }
+  .tips { position: absolute; left: 22px; bottom: 16px; font-size: 12px; color: #7f93ad; pointer-events: none; }
 </style>
 </head>
 <body>
-  <div class="title">太阳系 · 已解锁天体</div>
-  <div id="plane">
-    <div class="orbit" id="orbit-mercury" style="width:110px;height:110px;left:225px;top:225px;animation-duration:10s"><div class="planet" style="width:12px;height:12px;background:#b8b0a6"></div></div>
-    <div class="orbit" id="orbit-venus" style="width:155px;height:155px;left:202px;top:202px;animation-duration:14s"><div class="planet" style="width:14px;height:14px;background:#e8c07a"></div></div>
-    <div class="orbit" id="orbit-earth" style="width:210px;height:210px;left:175px;top:175px;animation-duration:18s"><div class="planet" style="width:16px;height:16px;background:#5fa8e8"></div></div>
-    <div class="orbit" id="orbit-mars" style="width:265px;height:265px;left:147px;top:147px;animation-duration:24s"><div class="planet" style="width:14px;height:14px;background:#e0794f"></div></div>
-    <div class="orbit" id="orbit-jupiter" style="width:340px;height:340px;left:110px;top:110px;animation-duration:34s"><div class="planet" style="width:26px;height:26px;background:#d8a878"></div></div>
-    <div class="orbit" id="orbit-saturn" style="width:400px;height:400px;left:80px;top:80px;animation-duration:44s"><div class="planet" style="width:22px;height:22px;background:#e6d59a"></div></div>
-    <div class="orbit" id="orbit-uranus" style="width:450px;height:450px;left:55px;top:55px;animation-duration:58s"><div class="planet" style="width:18px;height:18px;background:#9fd8e0"></div></div>
-    <div class="orbit" id="orbit-neptune" style="width:495px;height:495px;left:32px;top:32px;animation-duration:72s"><div class="planet" style="width:18px;height:18px;background:#6f86e8"></div></div>
-    <div class="sun" id="sun"></div>
-  </div>
-  <div class="legend">
-    <div class="legend-item" id="legend-sun"><span class="sw" style="background:#ffcf4d"></span>太阳</div>
-    <div class="legend-item" id="legend-mercury"><span class="sw" style="background:#b8b0a6"></span>水星</div>
-    <div class="legend-item" id="legend-venus"><span class="sw" style="background:#e8c07a"></span>金星</div>
-    <div class="legend-item" id="legend-earth"><span class="sw" style="background:#5fa8e8"></span>地球</div>
-    <div class="legend-item" id="legend-mars"><span class="sw" style="background:#e0794f"></span>火星</div>
-    <div class="legend-item" id="legend-jupiter"><span class="sw" style="background:#d8a878"></span>木星</div>
-    <div class="legend-item" id="legend-saturn"><span class="sw" style="background:#e6d59a"></span>土星</div>
-    <div class="legend-item" id="legend-uranus"><span class="sw" style="background:#9fd8e0"></span>天王星</div>
-    <div class="legend-item" id="legend-neptune"><span class="sw" style="background:#6f86e8"></span>海王星</div>
-  </div>
-  <div class="tips">CSS 动画展示轨道运动 · ESC 返回</div>
+<canvas id="scene" width="1000" height="640"></canvas>
+<div class="title">太阳系 · 已解锁天体</div>
+<div class="tips">拖拽旋转 / 滚轮缩放 / ESC 返回</div>
+<div id="payload" data-unlocked="" style="position:absolute;left:-10px;top:-10px;width:1px;height:1px;opacity:0;"></div>
+<script>
+var NODES = [
+  { id: 'sun',     r: 0,   color: '#ffcf4d', name: '太阳',   size: 16 },
+  { id: 'mercury', r: 60,  color: '#b8b0a6', name: '水星',   size: 4 },
+  { id: 'venus',   r: 88,  color: '#e8c07a', name: '金星',   size: 6 },
+  { id: 'earth',   r: 118, color: '#5fa8e8', name: '地球',   size: 7 },
+  { id: 'mars',    r: 150, color: '#e0794f', name: '火星',   size: 5 },
+  { id: 'jupiter', r: 225, color: '#d8a878', name: '木星',   size: 16 },
+  { id: 'saturn',  r: 290, color: '#e6d59a', name: '土星',   size: 13 },
+  { id: 'uranus',  r: 345, color: '#9fd8e0', name: '天王星', size: 10 },
+  { id: 'neptune', r: 395, color: '#6f86e8', name: '海王星', size: 10 }
+];
+var canvas, ctx, W = 1000, H = 640, cx = 500, cy = 330;
+var yaw = 0.6, pitch = 0.52, focal = 640, camDist = 820;
+var t = 0, dragging = false, lastX = 0;
+var stars = [];
+
+function initScene() {
+  canvas = document.getElementById('scene');
+  if (!canvas) { return; }
+  ctx = canvas.getContext('2d');
+  var i;
+  for (i = 0; i < 220; i++) {
+    stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + 0.3, p: Math.random() * 6.28 });
+  }
+  canvas.addEventListener('mousedown', function (e) { dragging = true; lastX = e.clientX ? e.clientX : 0; });
+  canvas.addEventListener('mousemove', function (e) {
+    if (dragging) { var x = e.clientX ? e.clientX : 0; yaw += (x - lastX) * 0.008; lastX = x; }
+  });
+  canvas.addEventListener('mouseup', function () { dragging = false; });
+  canvas.addEventListener('mouseleave', function () { dragging = false; });
+  canvas.addEventListener('wheel', function (e) { focal += (e.deltaY ? -e.deltaY : 0) * 0.3; if (focal < 300) { focal = 300; } if (focal > 1400) { focal = 1400; } });
+  setInterval(frame, 33);
+}
+
+function unlockedList() {
+  var el = document.getElementById('payload');
+  if (!el) { return []; }
+  var raw = el.getAttribute('data-unlocked');
+  if (!raw) { return []; }
+  return raw.split(',');
+}
+
+function project(x, y, z) {
+  var cy1 = Math.cos(yaw), sy1 = Math.sin(yaw);
+  var x1 = x * cy1 - z * sy1;
+  var z1 = x * sy1 + z * cy1;
+  var cp = Math.cos(pitch), sp = Math.sin(pitch);
+  var y2 = y * cp - z1 * sp;
+  var z2 = y * sp + z1 * cp;
+  var depth = z2 + camDist;
+  if (depth < 1) { depth = 1; }
+  var s = focal / depth;
+  return { sx: cx + x1 * s, sy: cy + y2 * s, s: s, depth: depth };
+}
+
+function frame() {
+  if (!ctx) { return; }
+  t += 0.016;
+  if (!dragging) { yaw += 0.0018; }
+  ctx.fillStyle = '#03040a';
+  ctx.fillRect(0, 0, W, H);
+  var i, U = unlockedList();
+  for (i = 0; i < stars.length; i++) {
+    var st = stars[i];
+    ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(t + st.p));
+    ctx.fillStyle = '#dce8ff';
+    ctx.fillRect(st.x, st.y, st.r, st.r);
+  }
+  ctx.globalAlpha = 1;
+
+  // orbit rings for unlocked bodies with an orbit
+  for (i = 0; i < NODES.length; i++) {
+    var n = NODES[i];
+    if (n.r <= 0 || U.indexOf(n.id) < 0) { continue; }
+    ctx.beginPath();
+    var first = true;
+    var k;
+    for (k = 0; k <= 72; k++) {
+      var a = k / 72 * Math.PI * 2;
+      var p = project(Math.cos(a) * n.r, 0, Math.sin(a) * n.r);
+      if (first) { ctx.moveTo(p.sx, p.sy); first = false; } else { ctx.lineTo(p.sx, p.sy); }
+    }
+    ctx.strokeStyle = 'rgba(96,140,190,0.28)';
+    ctx.stroke();
+  }
+
+  // collect bodies with depth
+  var list = [];
+  if (U.indexOf('sun') >= 0) {
+    list.push({ body: NODES[0], pos: project(0, 0, 0), isSun: true });
+  } else {
+    var c = project(0, 0, 0);
+    ctx.fillStyle = 'rgba(140,160,190,0.4)';
+    ctx.beginPath();
+    ctx.arc(c.sx, c.sy, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (i = 1; i < NODES.length; i++) {
+    var pn = NODES[i];
+    if (U.indexOf(pn.id) < 0) { continue; }
+    var ang = t * (120 / (pn.r + 40)) + i * 1.3;
+    var pos = project(Math.cos(ang) * pn.r, 0, Math.sin(ang) * pn.r);
+    list.push({ body: pn, pos: pos, isSun: false });
+  }
+  list.sort(function (a, b) { return b.pos.depth - a.pos.depth; });
+
+  for (i = 0; i < list.length; i++) {
+    var item = list[i];
+    var b = item.body;
+    var pos = item.pos;
+    if (item.isSun) {
+      var rad = Math.max(10, 18 * pos.s);
+      var g = ctx.createRadialGradient(pos.sx, pos.sy, 2, pos.sx, pos.sy, rad * 2.2);
+      g.addColorStop(0, 'rgba(255,246,190,1)');
+      g.addColorStop(0.4, 'rgba(255,196,70,0.85)');
+      g.addColorStop(1, 'rgba(255,150,30,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(pos.sx, pos.sy, rad * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff2b0';
+      ctx.beginPath();
+      ctx.arc(pos.sx, pos.sy, rad, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      var pr = Math.max(2, b.size * pos.s);
+      var shade = ctx.createRadialGradient(pos.sx - pr * 0.35, pos.sy - pr * 0.35, pr * 0.2, pos.sx, pos.sy, pr);
+      shade.addColorStop(0, '#ffffff');
+      shade.addColorStop(0.35, b.color);
+      shade.addColorStop(1, '#0a0f18');
+      ctx.fillStyle = shade;
+      ctx.beginPath();
+      ctx.arc(pos.sx, pos.sy, pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(224,236,255,0.92)';
+    ctx.font = '12px monospace';
+    ctx.fillText(b.name, pos.sx + Math.max(6, b.size * pos.s) + 3, pos.sy + 4);
+  }
+
+  if (U.length === 0) {
+    ctx.fillStyle = 'rgba(150,170,200,0.75)';
+    ctx.font = '16px monospace';
+    ctx.fillText('尚未解锁任何天体', cx - 80, cy + 40);
+  }
+}
+document.addEventListener('DOMContentLoaded', initScene);
+</script>
 </body>
 </html>
