@@ -10,6 +10,7 @@
   "item.studybound.fragment_saturn": "Saturn Fragment",
   "item.studybound.fragment_uranus": "Uranus Fragment",
   "item.studybound.fragment_neptune": "Neptune Fragment",
+  "item.studybound.fragment_moon": "Moon Fragment",
   "studybound.node.geography.sun": "The Sun",
   "studybound.node.geography.mercury": "Mercury",
   "studybound.node.geography.venus": "Venus",
@@ -19,6 +20,7 @@
   "studybound.node.geography.saturn": "Saturn",
   "studybound.node.geography.uranus": "Uranus",
   "studybound.node.geography.neptune": "Neptune",
+  "studybound.node.geography.moon": "The Moon",
   "tooltip.studybound.geography_handbook.use": "Right-click: open the geography board",
   "tooltip.studybound.geography_handbook.view": "Sneak + right-click: view the Solar System"
 }

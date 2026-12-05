@@ -10,6 +10,7 @@
   "item.studybound.fragment_saturn": "土星知识碎片",
   "item.studybound.fragment_uranus": "天王星知识碎片",
   "item.studybound.fragment_neptune": "海王星知识碎片",
+  "item.studybound.fragment_moon": "月球知识碎片",
   "studybound.node.geography.sun": "太阳",
   "studybound.node.geography.mercury": "水星",
   "studybound.node.geography.venus": "金星",
@@ -19,6 +20,7 @@
   "studybound.node.geography.saturn": "土星",
   "studybound.node.geography.uranus": "天王星",
   "studybound.node.geography.neptune": "海王星",
+  "studybound.node.geography.moon": "月球",
   "tooltip.studybound.geography_handbook.use": "右击：打开地理手册",
   "tooltip.studybound.geography_handbook.view": "潜行 + 右击：查看 3D 太阳系"
 }
