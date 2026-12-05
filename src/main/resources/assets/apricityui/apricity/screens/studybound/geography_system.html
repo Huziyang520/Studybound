@@ -550,7 +550,7 @@ function frame(ts) {
   if (!ts) ts = Date.now();
   if (lastFrame === 0) { lastFrame = ts; return; }
   var delta = ts - lastFrame;
-  var interval = dragging ? 40 : 55;
+  var interval = dragging ? 16 : 33;
   if (delta < interval) return;
   lastFrame = ts;
   var dt = Math.min(0.15, delta / 1000);
