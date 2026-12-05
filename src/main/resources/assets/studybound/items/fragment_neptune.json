@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "studybound:item/fragment_neptune"
+    "type": "minecraft:special",
+    "base": "studybound:item/fragment_neptune",
+    "model": {
+      "type": "studybound:planet",
+      "planet": "neptune"
+    }
   }
 }

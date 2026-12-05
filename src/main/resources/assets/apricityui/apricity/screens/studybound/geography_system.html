@@ -16,7 +16,7 @@
   .win {
     position: relative;
     width: 90vw; height: 84vh;
-    max-width: 1100px; max-height: 640px;
+    max-width: 860px; max-height: 540px;
     min-width: 320px; min-height: 180px;
     padding: 0;
   }
@@ -35,8 +35,11 @@
   .scene-wrap {
     position: absolute; left: 8px; top: 36px;
     width: calc(100% - 16px); height: calc(100% - 42px);
+    display: flex; align-items: center; justify-content: center;
   }
-  canvas { width: 100%; height: 100%; }
+  /* Cap the raster: AUI's canvas surface follows this content box, so a 800x450 cap
+     keeps the 3D page cheap on large GUI scales without changing the window size. */
+  canvas { width: 90%; height: 90%; max-width: 800px; max-height: 450px; }
   #payload { position: absolute; left: -20px; top: -20px; width: 2px; height: 2px; opacity: 0; }
 
   #info {
@@ -124,8 +127,9 @@ var stars = [];
 var started = false, running = true;
 var lastRaw = null, unlockedSet = {};
 var lastHits = [], hoverNode = null;
+var posCache = {};
 
-for (var si = 0; si < 7000; si++) {
+for (var si = 0; si < 4000; si++) {
   var z = Math.random() * 2 - 1;
   var th = Math.random() * Math.PI * 2;
   var rr = Math.sqrt(Math.max(0, 1 - z * z));
@@ -213,12 +217,16 @@ function spinSpeed(n) {
 }
 
 function bodyPos(n) {
+  if (posCache[n.id]) return posCache[n.id];
+  var result;
   if (n.parent) {
-    var p = nodeById(n.parent);
-    var pp = bodyPos(p);
-    return [pp[0] + Math.cos(n.angle) * n.moonOrbit, Math.sin(n.angle) * 4.5, pp[2] + Math.sin(n.angle) * n.moonOrbit];
+    var pp = bodyPos(nodeById(n.parent));
+    result = [pp[0] + Math.cos(n.angle) * n.moonOrbit, Math.sin(n.angle) * 4.5, pp[2] + Math.sin(n.angle) * n.moonOrbit];
+  } else {
+    result = [Math.cos(n.angle) * n.orbit, 0, Math.sin(n.angle) * n.orbit];
   }
-  return [Math.cos(n.angle) * n.orbit, 0, Math.sin(n.angle) * n.orbit];
+  posCache[n.id] = result;
+  return result;
 }
 
 function circle(x, y, r) {
@@ -228,16 +236,16 @@ function circle(x, y, r) {
 }
 
 function drawOrbit(b, n, unlocked) {
-  var pts = [];
-  for (var i = 0; i <= 72; i++) {
-    var a = i / 72 * Math.PI * 2;
-    var p = project(b, Math.cos(a) * n.orbit, 0, Math.sin(a) * n.orbit);
-    if (p) pts.push(p);
-  }
-  if (pts.length < 2) return;
+  var pts = n.orbitPoints;
+  if (!pts || pts.length < 2) return;
   ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (var j = 1; j < pts.length; j++) { ctx.lineTo(pts[j].x, pts[j].y); }
+  var started = false;
+  for (var i = 0; i < pts.length; i++) {
+    var p = project(b, pts[i][0], pts[i][1], pts[i][2]);
+    if (!p) continue;
+    if (!started) { ctx.moveTo(p.x, p.y); started = true; } else { ctx.lineTo(p.x, p.y); }
+  }
+  if (!started) return;
   ctx.strokeStyle = unlocked ? 'rgba(120,170,235,0.42)' : 'rgba(80,100,140,0.16)';
   ctx.lineWidth = 1;
   ctx.stroke();
@@ -258,21 +266,33 @@ function drawSpot(sx, sy, r, lon, lat, size, color, alpha) {
   ctx.globalAlpha = 1;
 }
 
-function drawSaturnRing(sx, sy, r, front) {
+function drawPlanetRing(sx, sy, r, front, kind) {
+  var tilt, rx1, ry1, rx2, ry2, c1, c2, w1, w2;
+  if (kind === 'saturn') {
+    tilt = -0.30;
+    rx1 = r * 2.12; ry1 = r * 0.60; rx2 = r * 2.42; ry2 = r * 0.70;
+    c1 = 'rgba(238,226,182,0.88)'; c2 = 'rgba(226,210,164,0.55)';
+    w1 = r * 0.20; w2 = r * 0.10;
+  } else {
+    tilt = 1.35;
+    rx1 = r * 1.85; ry1 = r * 0.20; rx2 = r * 2.02; ry2 = r * 0.25;
+    c1 = 'rgba(160,200,210,0.58)'; c2 = 'rgba(190,225,230,0.35)';
+    w1 = r * 0.10; w2 = r * 0.06;
+  }
   ctx.save();
   ctx.translate(sx, sy);
-  ctx.rotate(-0.30);
+  ctx.rotate(tilt);
   ctx.beginPath();
-  if (front) ctx.ellipse(0, 0, r * 2.12, r * 0.60, 0, 0, Math.PI);
-  else ctx.ellipse(0, 0, r * 2.12, r * 0.60, 0, Math.PI, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(238,226,182,0.88)';
-  ctx.lineWidth = Math.max(1, r * 0.20);
+  if (front) ctx.ellipse(0, 0, rx1, ry1, 0, 0, Math.PI);
+  else ctx.ellipse(0, 0, rx1, ry1, 0, Math.PI, Math.PI * 2);
+  ctx.strokeStyle = c1;
+  ctx.lineWidth = Math.max(1, w1);
   ctx.stroke();
   ctx.beginPath();
-  if (front) ctx.ellipse(0, 0, r * 2.42, r * 0.70, 0, 0, Math.PI);
-  else ctx.ellipse(0, 0, r * 2.42, r * 0.70, 0, Math.PI, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(226,210,164,0.55)';
-  ctx.lineWidth = Math.max(1, r * 0.10);
+  if (front) ctx.ellipse(0, 0, rx2, ry2, 0, 0, Math.PI);
+  else ctx.ellipse(0, 0, rx2, ry2, 0, Math.PI, Math.PI * 2);
+  ctx.strokeStyle = c2;
+  ctx.lineWidth = Math.max(1, w2);
   ctx.stroke();
   ctx.restore();
 }
@@ -296,7 +316,7 @@ function drawBodyShape(b, n, pos) {
     ctx.fillStyle = sg;
     circle(sx, sy, r); ctx.fill();
   } else {
-    if (n.id === 'saturn' && r > 3) drawSaturnRing(sx, sy, r, false);
+    if ((n.id === 'saturn' || n.id === 'uranus') && r > 3) drawPlanetRing(sx, sy, r, false, n.id);
 
     var base = n.color;
     var bg = ctx.createRadialGradient(sx - r*0.32, sy - r*0.36, Math.max(0.5, r*0.08), sx, sy, r);
@@ -375,7 +395,7 @@ function drawBodyShape(b, n, pos) {
     ctx.lineWidth = 1;
     circle(sx, sy, r); ctx.stroke();
 
-    if (n.id === 'saturn' && r > 3) drawSaturnRing(sx, sy, r, true);
+    if ((n.id === 'saturn' || n.id === 'uranus') && r > 3) drawPlanetRing(sx, sy, r, true, n.id);
   }
 
   if (hoverNode === n) {
@@ -453,6 +473,7 @@ function advance(dt) {
 
 function draw() {
   if (!ctx) return;
+  posCache = {};
   if (!bgGrad) {
     bgGrad = ctx.createLinearGradient(0, 0, 0, H);
     bgGrad.addColorStop(0, '#050814');
@@ -484,7 +505,8 @@ function draw() {
 
   var earthNode = nodeById('earth');
   if (earthNode && unlockedSet.earth) {
-    var ep = project(b, bodyPos(earthNode)[0], bodyPos(earthNode)[1], bodyPos(earthNode)[2]);
+    var epw = bodyPos(earthNode);
+    var ep = project(b, epw[0], epw[1], epw[2]);
     if (ep) {
       ctx.beginPath();
       ctx.ellipse(ep.x, ep.y, Math.max(6, 27 * ep.s), Math.max(3, 9 * ep.s), 0.25, 0, Math.PI * 2);
@@ -528,7 +550,8 @@ function frame(ts) {
   if (!ts) ts = Date.now();
   if (lastFrame === 0) { lastFrame = ts; return; }
   var delta = ts - lastFrame;
-  if (delta < 38) return;
+  var interval = dragging ? 40 : 55;
+  if (delta < interval) return;
   lastFrame = ts;
   var dt = Math.min(0.15, delta / 1000);
   t += dt;
@@ -568,6 +591,13 @@ function initScene() {
     n.angle = n.parent ? 1.1 : ((n.id.charCodeAt(0) % 7) * 0.9);
     n.rot = 0;
     n.hovered = false;
+    if (n.orbit > 0 && !n.moonOrbit) {
+      n.orbitPoints = [];
+      for (var k = 0; k < 72; k++) {
+        var a = k / 72 * Math.PI * 2;
+        n.orbitPoints.push([Math.cos(a) * n.orbit, 0, Math.sin(a) * n.orbit]);
+      }
+    }
   }
 
   measureCanvas();

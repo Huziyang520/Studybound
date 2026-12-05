@@ -1,5 +1,7 @@
 {
   "itemGroup.studybound.geography": "学海无涯 · 地理",
+  "gui.studybound.handbook.title": "地理手册 · 太阳系",
+  "gui.studybound.handbook.count": "已点亮 %1$s / %2$s",
   "item.studybound.geography_handbook": "地理手册",
   "item.studybound.fragment_sun": "太阳知识碎片",
   "item.studybound.fragment_mercury": "水星知识碎片",

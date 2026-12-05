@@ -1,5 +1,7 @@
 {
   "itemGroup.studybound.geography": "Studybound · Geography",
+  "gui.studybound.handbook.title": "Geography Handbook · Solar System",
+  "gui.studybound.handbook.count": "Lit %1$s / %2$s",
   "item.studybound.geography_handbook": "Geography Handbook",
   "item.studybound.fragment_sun": "Sun Fragment",
   "item.studybound.fragment_mercury": "Mercury Fragment",

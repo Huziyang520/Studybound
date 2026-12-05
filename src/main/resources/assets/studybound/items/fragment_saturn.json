@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "studybound:item/fragment_saturn"
+    "type": "minecraft:special",
+    "base": "studybound:item/fragment_saturn",
+    "model": {
+      "type": "studybound:planet",
+      "planet": "saturn"
+    }
   }
 }

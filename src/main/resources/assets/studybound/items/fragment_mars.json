@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "studybound:item/fragment_mars"
+    "type": "minecraft:special",
+    "base": "studybound:item/fragment_mars",
+    "model": {
+      "type": "studybound:planet",
+      "planet": "mars"
+    }
   }
 }

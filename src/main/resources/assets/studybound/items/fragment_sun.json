@@ -1,6 +1,10 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "studybound:item/fragment_sun"
+    "type": "minecraft:special",
+    "base": "studybound:item/fragment_sun",
+    "model": {
+      "type": "studybound:planet",
+      "planet": "sun"
+    }
   }
 }
